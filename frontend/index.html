@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Career Roadmap Generator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>🚀 AI Career Roadmap Generator</h1>
+        <p class="subtitle">Get a personalized career roadmap in seconds</p>
+
+        <div class="card">
+
+            <form id="careerForm">
+                <label>Name</label>
+                <input type="text" id="name" placeholder="Enter your name" />
+
+                <label>Education</label>
+                <input type="text" id="education" placeholder="Example: B.Tech CSE, BCA, B.Sc IT" required>
+
+                <label>Career Interest</label>
+                <input type="text" id="interest" placeholder="AI, Data Science, Web Development" required>
+
+                <label>Current Skills</label>
+                <input type="text" id="skills" placeholder="Python, SQL, Communication" required>
+
+                <label>Learning Availability</label>
+                <input type="text" id="learning_time" placeholder="Example: 2 hours/day" required>
+
+                <label>Career Goal</label>
+                <textarea id="goal" placeholder="Example: Become an AI Engineer"></textarea>
+
+                <label>Location (optional)</label>
+                <input type="text" id="location" placeholder="India, USA, UK">
+
+                <button type="submit">Generate Career Roadmap</button>
+
+            </form>
+
+        </div>
+
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Generating your AI career roadmap...</p>
+        </div>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+
+</body>
+
+</html>
