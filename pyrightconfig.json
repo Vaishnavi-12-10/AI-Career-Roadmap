@@ -1,0 +1,13 @@
+{
+    "pythonVersion": "3.14",
+    "pythonPlatform": "Windows",
+    "pythonPath": ".venv/Scripts/python.exe",
+    "venvPath": ".",
+    "venv": ".venv",
+    "include": ["app"],
+    "exclude": [".venv", "**/__pycache__"],
+    "typeCheckingMode": "off",
+    "reportMissingImports": false,
+    "reportMissingModuleSource": false,
+    "reportUndefinedVariable": false
+}

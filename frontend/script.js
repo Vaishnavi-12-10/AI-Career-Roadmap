@@ -1,121 +1,87 @@
-document.getElementById("careerForm").addEventListener("submit", async function (e) {
+document.getElementById("careerForm").addEventListener("submit", function (e) {
     e.preventDefault();
 
+    const errorBox = document.getElementById("formError");
     const loading = document.getElementById("loading");
-    const resultDiv = document.getElementById("result");
 
+    // Get input values and trim whitespace
+    const nameStr = document.getElementById("name").value.trim();
+    const educationStr = document.getElementById("education").value.trim();
+    const interestStr = document.getElementById("interest").value.trim();
+    const skillsStr = document.getElementById("skills").value.trim();
+    const timeStr = document.getElementById("learning_time").value.trim();
+    const goalStr = document.getElementById("goal").value.trim();
+    const locationStr = document.getElementById("location").value.trim();
+
+    // ─────────────────────────────────────────────
+    // VALIDATION
+    // ─────────────────────────────────────────────
+    
+    // Clear previous errors
+    errorBox.classList.add("hidden");
+    errorBox.innerHTML = "";
+
+    // Rule 1: All required fields must be filled
+    if (!nameStr || !educationStr || !interestStr || !skillsStr || !timeStr || !goalStr) {
+        errorBox.innerHTML = "⚠️ Please fill in all required fields.";
+        errorBox.classList.remove("hidden");
+        return; 
+    }
+
+    // Rule 2: Valid Name (at least 2 letters)
+    if (nameStr.length < 2) {
+        errorBox.innerHTML = "⚠️ Please enter a valid name (at least 2 characters).";
+        errorBox.classList.remove("hidden");
+        return;
+    }
+
+    // Rule 3: Valid Goal Description
+    if (goalStr.length < 5) {
+        errorBox.innerHTML = "⚠️ Your career goal is too short. Please be a bit more descriptive (e.g., 'Become a Senior Data Scientist').";
+        errorBox.classList.remove("hidden");
+        return;
+    }
+
+    // Rule 4: Gibberish Detection (Keyboard mashing)
+    // 1. Checks for 5 or more consonants in a row (e.g., 'hdfgh', 'fgdgdg')
+    // 2. Checks for the same letter repeated 4+ times (e.g., 'aaaa')
+    const gibberishRegex = /[bcdfghjklmnpqrstvwxyz]{5,}|([a-z])\1{3,}/i;
+    
+    if (gibberishRegex.test(nameStr) || 
+        gibberishRegex.test(educationStr) || 
+        gibberishRegex.test(interestStr) || 
+        gibberishRegex.test(skillsStr) || 
+        gibberishRegex.test(goalStr)) {
+        
+        errorBox.innerHTML = "⚠️ The data looks incorrect. Please enter valid inputs instead of random letters.";
+        errorBox.classList.remove("hidden");
+        return; 
+    }
+
+    // ─────────────────────────────────────────────
+    // SUBMIT DATA
+    // ─────────────────────────────────────────────
+
+    // Show loading message on SAME page
     loading.classList.remove("hidden");
-    loading.innerHTML = "⚡ Generating smart career roadmap...";
-    resultDiv.innerHTML = "";
+    loading.innerHTML = "⚡ Generating your roadmap...";
 
+    // Build Data Object
     const data = {
-        name: document.getElementById("name").value,
-        education: document.getElementById("education").value,
-        interest: document.getElementById("interest").value,
-        skills: document.getElementById("skills").value,
-        availability: document.getElementById("learning_time").value,
-        goal: document.getElementById("goal").value,
-        location: document.getElementById("location").value
+        name: nameStr,
+        education: educationStr,
+        interest: interestStr,
+        skills: skillsStr,
+        availability: timeStr,
+        goal: goalStr,
+        location: locationStr
     };
 
-    try {
-        const response = await fetch("/career-advice", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(data)
-        });
+    // Store data
+    localStorage.setItem("careerData", JSON.stringify(data));
 
-        // 🔍 Better error handling
-        if (!response.ok) {
-            const text = await response.text();
-            console.error("Backend error:", text);
-
-            alert("Backend error: " + text);   // ✅ ADD THIS LINE
-
-            throw new Error("Server error");
-        }
-
-        const result = await response.json();
-        console.log("API RESPONSE:", result);
-        if (!result || typeof result !== "object") {
-            throw new Error("Invalid JSON response");
-        }
-
-        loading.classList.add("hidden");
-
-        if (result.error) {
-            resultDiv.innerHTML = `
-                <div class="error-box">
-                    ⚠️ ${result.error}
-                </div>
-            `;
-            return;
-        }
-
-        resultDiv.innerHTML = `
-
-        <div class="result-card">
-            <h3>👋 ${result.greeting || "Here's your personalized roadmap!"}</h3>
-        </div>
-
-        <div class="result-card">
-            <h3>🎯 Career Path</h3>
-            <p>${result.career_path || "Not available"}</p>
-        </div>
-
-        <div class="result-card">
-            <h3>💼 Job Roles</h3>
-            <ul>
-                ${(result.job_roles || []).map(role => `<li>${role}</li>`).join("")}
-            </ul>
-        </div>
-
-        <div class="result-card">
-    <h3>🗺 Career Roadmap</h3>
-
-    ${(result.roadmap || []).map(step => `
-        
-        <div style="margin-bottom:20px; padding:15px; background:#f3f4f6; border-radius:10px;">
-            
-            <b>Step ${step.step}: ${step.title}</b>
-            <p>${step.description}</p>
-
-            <p><b>What to learn:</b></p>
-            <ul>
-                ${(step.what_to_learn || []).map(t => `<li>${t}</li>`).join("")}
-            </ul>
-
-            <p><b>Resources:</b></p>
-            <ul>
-                ${(step.resources || []).map(r => `
-                    <li>${r.name} (${r.platform})</li>
-                `).join("")}
-            </ul>
-
-        </div>
-
-    `).join("")}
-
-</div>
-
-        <div class="result-card">
-            <h3>💰 Salary Range</h3>
-            <p>${result.salary_range || "Not available"}</p>
-        </div>
-
-        `;
-
-    } catch (error) {
-        loading.classList.add("hidden");
-
-        resultDiv.innerHTML = `
-        <div class="error-box">
-            ❌ ${error.message}
-        </div>
-    `;
-
-        console.error("Error:", error);
-    }
+    // ✅ Redirect after short delay
+    setTimeout(() => {
+        window.location.href = "result.html";
+    }, 1200);
 });
